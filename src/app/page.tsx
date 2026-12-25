@@ -1,7 +1,7 @@
 import { ArrowRight, BookOpen, Heart, Mic, Play, Sparkles } from "lucide-react";
+import Link from "next/link";
 
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 
 const steps = [
   { icon: Mic, number: "01", title: "Speak naturally", description: "Record a memory in the language that feels like home." },
@@ -19,7 +19,7 @@ export default function Home() {
             <span className="grid size-9 place-items-center rounded-full bg-[#2e4a3f] text-[#fffaf2]"><BookOpen className="size-4" /></span>
             <span className="text-lg font-semibold tracking-tight">Kahani Keepsake</span>
           </a>
-          <Button variant="ghost" className="hidden text-[#3c4d3f] sm:inline-flex">Explore stories</Button>
+          <Link href="/stories/first-train" className="hidden rounded-lg px-4 py-2 text-sm font-medium text-[#3c4d3f] transition-colors hover:bg-[#edf1e9] sm:inline-flex">Explore stories</Link>
         </header>
 
         <section id="top" className="grid items-center gap-12 pb-20 pt-16 lg:grid-cols-[1.04fr_0.96fr] lg:pb-28 lg:pt-24">
@@ -28,8 +28,8 @@ export default function Home() {
             <h1 className="text-balance text-5xl font-semibold leading-[0.98] tracking-[-0.055em] sm:text-6xl lg:text-7xl">The stories that made your family deserve to stay.</h1>
             <p className="mt-7 max-w-xl text-lg leading-8 text-[#645d4f]">Record a memory in your own voice. Kahani Keepsake turns it into a story your family can read, listen to, and pass on.</p>
             <div className="mt-9 flex flex-col gap-3 sm:flex-row">
-              <Button size="lg" className="bg-[#2e4a3f] px-6 text-[#fffaf2] shadow-lg shadow-[#2e4a3f]/15 hover:bg-[#203a30]">Preserve a memory <ArrowRight className="ml-2 size-4" /></Button>
-              <Button size="lg" variant="outline" className="border-[#cfc2ae] bg-[#fffaf2]/60 px-6 hover:bg-[#fffaf2]"><Play className="mr-2 size-4 fill-current" /> Watch the story</Button>
+              <Link href="/capture" className="inline-flex h-11 items-center justify-center rounded-lg bg-[#2e4a3f] px-6 text-sm font-medium text-[#fffaf2] shadow-lg shadow-[#2e4a3f]/15 transition-colors hover:bg-[#203a30]">Preserve a memory <ArrowRight className="ml-2 size-4" /></Link>
+              <Link href="/stories/first-train" className="inline-flex h-11 items-center justify-center rounded-lg border border-[#cfc2ae] bg-[#fffaf2]/60 px-6 text-sm font-medium transition-colors hover:bg-[#fffaf2]"><Play className="mr-2 size-4 fill-current" /> Watch the story</Link>
             </div>
             <p className="mt-5 text-sm text-[#867c6c]">Made for every voice, every language, every generation.</p>
           </div>

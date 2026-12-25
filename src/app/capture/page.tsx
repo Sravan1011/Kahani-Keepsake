@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, Check, FileAudio, Heart, Lightbulb, Mic, Play, Square, Upload, Volume2 } from "lucide-react";
+import Link from "next/link";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -81,8 +82,9 @@ export default function CapturePage() {
     <main className="min-h-screen bg-[#f8f4ed] text-[#242017]">
       <div className="mx-auto max-w-6xl px-6 py-5 sm:px-10 lg:px-12">
         <header className="flex items-center justify-between border-b border-[#dfd2bd] pb-5">
-          <a href="/" className="flex items-center gap-2 text-sm font-medium text-[#506250] hover:text-[#2e4a3f]"><ArrowLeft className="size-4" /> Back to family archive</a>
+          <Link href="/" className="flex items-center gap-2 text-sm font-medium text-[#506250] hover:text-[#2e4a3f]"><ArrowLeft className="size-4" /> Back to family archive</Link>
           <div className="flex items-center gap-2 text-sm font-semibold tracking-tight"><Heart className="size-4 fill-[#be7654] text-[#be7654]" /> Kahani Keepsake</div>
+          <Link href="/stories/first-train" className="hidden rounded-lg px-3 py-2 text-sm font-medium text-[#506250] transition-colors hover:bg-[#edf1e9] sm:inline-flex">View a story</Link>
         </header>
 
         <div className="grid gap-12 py-12 lg:grid-cols-[1fr_0.78fr] lg:py-16">
