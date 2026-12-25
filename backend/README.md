@@ -22,9 +22,16 @@ The OpenAPI documentation is available at `http://localhost:8000/docs`.
 
 - `GET /health` — process health check
 - `GET /api/v1/health` — versioned health check
+- `POST /api/v1/ai/transcriptions` — multipart audio to Saaras v4
+- `POST /api/v1/ai/chapters` — reviewed transcript to a structured Sarvam 105B story draft
+- `POST /api/v1/ai/narrations` — text to Bulbul v4 Flash narration (base64 WAV)
 
 ## Sarvam integration boundary
 
-The next integration point is a provider adapter at `app/services/sarvam.py`, called by
-future transcription, story-generation, and narration jobs. It requires `SARVAM_API_KEY`
-only when those real provider calls are implemented. Never expose this key to Next.js.
+Sarvam is isolated in `app/services/sarvam.py`. Set `SARVAM_API_KEY` in the repository
+root `.env` for local development; it is required only by the `/api/v1/ai/*` routes.
+Never expose this key to Next.js, commit it, or return it from an endpoint.
+
+The current transcription endpoint uses Saaras REST, appropriate for clips up to 30
+seconds. Longer recordings should be routed to Sarvam's Batch API in a later job-worker
+implementation.
