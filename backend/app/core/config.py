@@ -15,7 +15,7 @@ class Settings(BaseSettings):
     sarvam_api_key: SecretStr | None = None
 
     model_config = SettingsConfigDict(
-        env_file=Path(__file__).resolve().parents[3] / ".env",
+        env_file=Path(__file__).resolve().parents[2] / ".env",
         extra="ignore",
     )
 
