@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, Check, FileAudio, Heart, Lightbulb, LoaderCircle, Mic, Square, Upload, Volume2 } from "lucide-react";
 
@@ -8,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { createChapterId, saveChapter } from "@/lib/chapters";
 
 const prompts = [
   "Tell us about the home you grew up in.",
@@ -41,12 +43,14 @@ function getErrorMessage(body: unknown) {
 }
 
 export default function CapturePage() {
+  const router = useRouter();
   const [storyteller, setStoryteller] = useState("");
   const [language, setLanguage] = useState("Tamil");
   const [prompt, setPrompt] = useState(prompts[0]);
   const [notes, setNotes] = useState("");
   const [isRecording, setIsRecording] = useState(false);
   const [isTranscribing, setIsTranscribing] = useState(false);
+  const [isGenerating, setIsGenerating] = useState(false);
   const [duration, setDuration] = useState(0);
   const [audioUrl, setAudioUrl] = useState<string | null>(null);
   const [audioFile, setAudioFile] = useState<File | null>(null);
@@ -148,6 +152,57 @@ export default function CapturePage() {
     }
   }
 
+  async function createChapter() {
+    const reviewedTranscript = transcript?.trim();
+    if (!reviewedTranscript) return;
+
+    setIsGenerating(true);
+    setError(null);
+    try {
+      const response = await fetch(`${apiBaseUrl}/api/v1/ai/chapters`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          transcript: reviewedTranscript,
+          storyteller_name: storyteller,
+          source_language: languageCodes[language],
+          target_language: "en-IN",
+          audience: "child",
+          tone: "warm",
+        }),
+      });
+      const body: unknown = await response.json();
+      if (!response.ok) throw new Error(getErrorMessage(body));
+      if (
+        typeof body !== "object" || !body ||
+        !("title" in body) || !("synopsis" in body) || !("chapter_body" in body) ||
+        typeof body.title !== "string" || typeof body.synopsis !== "string" || typeof body.chapter_body !== "string"
+      ) {
+        throw new Error("The chapter response was incomplete. Please try again.");
+      }
+
+      const chapter = {
+        id: createChapterId(),
+        title: body.title,
+        synopsis: body.synopsis,
+        chapterBody: body.chapter_body,
+        storytellerName: storyteller,
+        sourceLanguage: language,
+        createdAt: new Date().toISOString(),
+        keyPeople: "key_people" in body && Array.isArray(body.key_people) ? body.key_people.filter((value): value is string => typeof value === "string") : [],
+        keyPlaces: "key_places" in body && Array.isArray(body.key_places) ? body.key_places.filter((value): value is string => typeof value === "string") : [],
+        memoryQuestions: "memory_questions" in body && Array.isArray(body.memory_questions) ? body.memory_questions.filter((value): value is string => typeof value === "string") : [],
+        uncertainties: "uncertainties" in body && Array.isArray(body.uncertainties) ? body.uncertainties.filter((value): value is string => typeof value === "string") : [],
+      };
+      saveChapter(chapter);
+      router.push(`/chapters/${chapter.id}`);
+    } catch (requestError) {
+      setError(requestError instanceof Error ? requestError.message : "We could not create this chapter. Please try again.");
+    } finally {
+      setIsGenerating(false);
+    }
+  }
+
   if (transcript !== null) {
     return (
       <main className="min-h-screen bg-[#f8f4ed] text-[#242017]">
@@ -165,9 +220,10 @@ export default function CapturePage() {
               <Textarea value={transcript} onChange={(event) => setTranscript(event.target.value)} className="min-h-72 border-[#d8c9b3] bg-[#fffcf6] font-serif text-lg leading-8" />
               <p className="mt-3 text-xs leading-5 text-[#978a78]">This transcript stays in your browser until you choose to create the story.</p>
             </div>
+            {error && <p role="alert" className="mt-4 rounded-xl border border-[#e2b6a9] bg-[#fff1ed] px-4 py-3 text-sm leading-6 text-[#8c3e2f]">{error}</p>}
             <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <Button variant="outline" onClick={resetCapture} className="border-[#d8c9b3] bg-transparent">Start over</Button>
-              <Button disabled className="bg-[#2e4a3f] text-[#fffaf2] disabled:opacity-70">Story creation comes next <ArrowRight className="ml-2 size-4" /></Button>
+              <Button disabled={isGenerating || !transcript.trim()} onClick={createChapter} className="bg-[#2e4a3f] text-[#fffaf2] disabled:opacity-70">{isGenerating ? <><LoaderCircle className="mr-2 size-4 animate-spin" /> Writing your chapter…</> : <>Create chapter <ArrowRight className="ml-2 size-4" /></>}</Button>
             </div>
           </section>
         </div>
@@ -181,7 +237,7 @@ export default function CapturePage() {
         <header className="flex items-center justify-between border-b border-[#dfd2bd] pb-5">
           <Link href="/" className="flex items-center gap-2 text-sm font-medium text-[#506250] hover:text-[#2e4a3f]"><ArrowLeft className="size-4" /> Back to family archive</Link>
           <div className="flex items-center gap-2 text-sm font-semibold tracking-tight"><Heart className="size-4 fill-[#be7654] text-[#be7654]" /> Kahani Keepsake</div>
-          <Link href="/stories/first-train" className="hidden rounded-lg px-3 py-2 text-sm font-medium text-[#506250] transition-colors hover:bg-[#edf1e9] sm:inline-flex">View a story</Link>
+          <Link href="/library" className="hidden rounded-lg px-3 py-2 text-sm font-medium text-[#506250] transition-colors hover:bg-[#edf1e9] sm:inline-flex">Your library</Link>
         </header>
 
         <div className="grid gap-12 py-12 lg:grid-cols-[1fr_0.78fr] lg:py-16">

@@ -19,7 +19,7 @@ export default function Home() {
             <span className="grid size-9 place-items-center rounded-full bg-[#2e4a3f] text-[#fffaf2]"><BookOpen className="size-4" /></span>
             <span className="text-lg font-semibold tracking-tight">Kahani Keepsake</span>
           </a>
-          <Link href="/stories/first-train" className="hidden rounded-lg px-4 py-2 text-sm font-medium text-[#3c4d3f] transition-colors hover:bg-[#edf1e9] sm:inline-flex">Explore stories</Link>
+          <Link href="/library" className="hidden rounded-lg px-4 py-2 text-sm font-medium text-[#3c4d3f] transition-colors hover:bg-[#edf1e9] sm:inline-flex">Your library</Link>
         </header>
 
         <section id="top" className="grid items-center gap-12 pb-20 pt-16 lg:grid-cols-[1.04fr_0.96fr] lg:pb-28 lg:pt-24">
